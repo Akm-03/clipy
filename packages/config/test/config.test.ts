@@ -215,7 +215,18 @@ describe("transcription presets", () => {
       model: "whisper-large-v3-turbo",
     });
   });
-
+  it("rejects non-http CLIPY_TRANSCRIBE_BASE_URL values", () => {
+    for (const badUrl of ["not-a-url", "ftp://example.com/v1", "file:///etc/passwd"]) {
+      const err = errorOf(() =>
+        loadConfig({
+          ...env,
+          CLIPY_TRANSCRIBE_BASE_URL: badUrl,
+          CLIPY_TRANSCRIBE_MODEL: "whisper-1",
+        }),
+      );
+      expect(err.message).toMatch(/http:\/\/ or https:\/\//);
+    }
+  });
   it("takes a custom OpenAI-compatible server, which may need no key", () => {
     saveConfig({ transcription: { kind: "openai-compatible", baseUrl: "http://127.0.0.1:8000/v1", model: "large-v3" } }, env);
     expect(loadConfig(env).transcription).toEqual({
